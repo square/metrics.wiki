@@ -1,7 +1,5 @@
 Welcome to the Metrics Query Engine wiki!
 
-
-
 # What's it for?
 
 The Metrics Query Engine (MQE) provides a way for you to query metric information about the status and activity of your applications, servers, and hosts.
@@ -12,10 +10,12 @@ However, when there are a very large number of metrics to keep track of, since B
 
 MQE uses Blueflood to store metrics, while providing a means to query them by structured *tags* and to perform complex queries using a SQL-like language.
 
-For example, to find which pages have the highest HTTP latency on your webserver, you can write a query like
+For example, to find which 10 pages have the highest HTTP latency on your webserver across all nodes, you can write a query like
 
 ```
-select connection.http.latency | aggregate.sum(group by page) | filter.highest_mean(10)
+select connection.http.latency
+| aggregate.sum(group by page)
+| filter.highest_mean(10)
 where application = 'webserver'
 from -2hr to now
 ```
@@ -212,4 +212,8 @@ create table metric_name_set (
 
 This creates the `metrics_indexer` keyspace and adds tables for each type of the metadata that MQE stores.
 
+### Generating Fake Data to Test MQE
 
+TODO: merge https://github.com/square/metrics/pull/232; so demo data generator/ingestion is available
+
+TODO: write example MQE configuration file

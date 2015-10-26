@@ -72,7 +72,7 @@ Series lists are initially created by writing a metric name. For example, the me
 
 Metric names generally consist of alphanumeric "segments" separated by dots. Letters, numbers, and underscores are all considered alphanumeric, but a segment cannot begin with a number, and the first segment cannot be an MQEL keyword.
 
-If your metric names do not follow this pattern, then you can surround the metric name in backticks: ``` `metric-name.with.300.$@$unusual-%symbols``` `.
+If your metric names do not follow this pattern, then you can surround the metric name in backticks: ``` `metric-name.with.300.$@$unusual-%symbols` ```.
 
 ### Describe All
 

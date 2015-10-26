@@ -24,11 +24,16 @@ All associated values with be listed for each tag. Due to the potential for very
 
 For example, if there are the tagsets `{host: host15, app: webserver}, {host: host15, app: database}, {host: host18, app: webserver}, {host: host19, app: webserver}` then performing `describe cpu.userspace.percent` will tell you:
 
-|   Host  |    App    |
-|---------|-----------|
-| Host 15 | webserver |
-| Host 17 | database  |
-| Host 19 |           |
+|   Host  |
+|---------|
+| Host 15 |
+| Host 17 |
+| Host 19 |
+
+|    App    |
+|-----------|
+| webserver |
+| database  |
 
 ### Describe [metric] where [condition]
 

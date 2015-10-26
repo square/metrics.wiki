@@ -13,11 +13,19 @@ MQEL has several types of data:
 * Strings
 * Series Lists
 
+### Numbers
+
 Numbers are signed values written in decimal notation (`15`, `-8`, `25.2`, `-16.00`). They may also be written in scientific notation (`1.3e5` or `7e-6`).
+
+### Durations
 
 Durations are integers suffixed with a unit of time, and represent a measured duration of time. Examples: (`30s`, `5m`, `-10h`, `7hr`, `3d`, `2w`, `4M`, `4mo`, `2y`, `1yr`). These are all of the valid suffixes.
 
+### Strings
+
 Strings are enclosed in single or double quotes (`'foo'`, `"bar"`). Their contents are treated as verbatim, except that backslashes and backticks must be escaped by preceding them with a backslash (```"backslash: \\ backtick: \`"```). The enclosing quote character must also be escaped (`"A \"quote\" inside"`, `'the quote\'s escaped'`). You can escape the alternating quote character also, but this is not required (`"here \' the backslash is okay"`)
+
+#### Timestamps
 
 Strings sometimes represent timestamps. When this occurs, the following formats are permitted:
 
@@ -51,6 +59,20 @@ Strings sometimes represent timestamps. When this occurs, the following formats 
 * RFC822Z: 02 Jan 06 15:04 +0000
 
 If a value is omitted, it is treated as 0 (or 1, for the dates). When the timezone is omitted (or unknown), UTC is inferred. Keep in mind that the named timezones available depends on the computer running MQE.
+
+### Series Lists
+
+The "series list" type is fundamental to evaluating query in MQEL. A series list is a (generally) unordered list of time series, all with a common time range and resolution.
+
+Each time series in the series list has a single point of data for each slot in the time range, depending on the time range's resolution. Typical resolutions are `30s`, `5m`, `20m`, `1hr`, `4hr`, and `1d`.
+
+Each time series also has a collection of *tags*. These tags identify the series so that it can be recognized out of the collection of series in the series list. Tags are key-value pairs of strings.
+
+Series lists are initially created by writing a metric name. For example, the metric `cpu.percent` will fetch all series whose name is "cpu.percent", and gather them into the series list. Inside this list, they're differentiated by their tags. For example, there may be an "application" tag that tells which application is being measured, and a "host" tag which tells what host is running the application.
+
+Metric names generally consist of alphanumeric "segments" separated by dots. Letters, numbers, and underscores are all considered alphanumeric, but a segment cannot begin with a number, and the first segment cannot be an MQEL keyword.
+
+If your metric names do not follow this pattern, then you can surround the metric name in backticks: ``` `metric-name.with.300.$@$unusual-%symbols````.
 
 ### Describe All
 

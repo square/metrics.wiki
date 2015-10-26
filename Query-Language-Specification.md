@@ -1,6 +1,8 @@
 ## Query Language
 
-TODO: explain metric name rules, formats for tags and strings and times
+The Metrics Query Engine Language (MQEL) is described here by way of example. Examples will generally be accompanied by motivation for the corresponding functions or syntax.
+
+The language itself is specified in a [parsing expression grammar](https://en.wikipedia.org/wiki/Parsing_expression_grammar) in `metrics/query/language.peg`. PEG is an unambiguous grammar that can be parsed in guaranteed-linear time.
 
 ### Describe All
 
@@ -22,11 +24,11 @@ All associated values with be listed for each tag. Due to the potential for very
 
 For example, if there are the tagsets `{host: host15, app: webserver}, {host: host15, app: database}, {host: host18, app: webserver}, {host: host19, app: webserver}` then performing `describe cpu.userspace.percent` will tell you:
 
-|   Host  ||    App    |
-|---------||-----------|
-| Host 15 || webserver |
-| Host 17 || database  |
-| Host 19 ||           |
+|   Host  | |    App    |
+|---------|-|-----------|
+| Host 15 | | webserver |
+| Host 17 | | database  |
+| Host 19 | |           |
 
 ### Describe [metric] where [condition]
 

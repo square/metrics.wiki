@@ -2,7 +2,23 @@
 
 The Metrics Query Engine Language (MQEL) is described here by way of example. Examples will generally be accompanied by motivation for the corresponding functions or syntax.
 
+## Basic Syntax
+
 The language itself is specified in a [parsing expression grammar](https://en.wikipedia.org/wiki/Parsing_expression_grammar) in `metrics/query/language.peg`. PEG is an unambiguous grammar that can be parsed in guaranteed-linear time.
+
+MQEL has several types of data:
+
+* Numbers
+* Durations
+* Strings
+* Series Lists
+
+Numbers are signed values written in decimal notation (`15`, `-8`, `25.2`, `-16.00`). They may also be written in scientific notation (`1.3e5` or `7e-6`).
+
+Durations are integers suffixed with a unit of time, and represent a measured duration of time. Examples: (`30s`, `5m`, `-10h`, `7hr`, `3d`, `2w`, `4M`, `4mo`, `2y`, `1yr`). These are all of the valid suffixes.
+
+Strings are enclosed in single or double quotes (`'foo'`, `"bar"`). Their contents are treated as verbatim, except that backslashes and backticks must be escaped by preceding them with a backslash (```"backslash: \\ backtick: \`"```). The enclosing quote character must also be escaped (`"A \"quote\" inside"`, `'the quote\'s escaped'`). You can escape the alternating quote character also, but this is not required (`"here \' the backslash is okay"`)
+
 
 ### Describe All
 
@@ -55,7 +71,7 @@ describe cpu.userspace.percent where not host in ('host12', 'host13')
 
 In order to make it easier to discover metrics associated with a given application, environment, datacenter, service, host, etc., you can query metrics for having a particular tag value. For example,
 
-TODO: there may be bugs in this query
+(TODO: address potential bugs in the `describe metrics where ...` query)
 
 ```
 describe metrics where app = 'webserver'

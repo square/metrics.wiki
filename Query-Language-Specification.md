@@ -19,6 +19,38 @@ Durations are integers suffixed with a unit of time, and represent a measured du
 
 Strings are enclosed in single or double quotes (`'foo'`, `"bar"`). Their contents are treated as verbatim, except that backslashes and backticks must be escaped by preceding them with a backslash (```"backslash: \\ backtick: \`"```). The enclosing quote character must also be escaped (`"A \"quote\" inside"`, `'the quote\'s escaped'`). You can escape the alternating quote character also, but this is not required (`"here \' the backslash is okay"`)
 
+Strings sometimes represent timestamps. When this occurs, the following formats are permitted:
+
+* 2006-1-2 15:04:05 MST
+* 2006-1-2 15:04 MST
+* 2006-1-2 15 MST
+* 2006-1-2 MST
+* 2006-1-2
+* 2006-1
+* 2006/1/2 15:04:05 MST
+* 2006/1/2 15:04 MST
+* 2006/1/2 15 MST
+* 2006/1/2 MST
+* 2006/1/2
+* 2006/1
+* Jan 2 2006 15:04:05 MST
+* Jan 2 2006 15:04 MST
+* Jan 2 2006 15 MST
+* Jan 2 2006 MST
+* Jan 2 2006
+* Jan 2006
+* 2 Jan 2006 15:04:05 MST
+* 2 Jan 2006 15:04 MST
+* 2 Jan 2006 15 MST
+* 2 Jan 2006 MST
+* 2 Jan 2006
+* ANSI C: Mon Jan  2 15:04:05 2006
+* Unix Date: Mon Jan  2 15:04:05 MST 2006
+* Ruby Date: Mon Jan 02 15:04:05 +0000 2006
+* RFC822: 02 Jan 06 15:04 MST
+* RFC822Z: 02 Jan 06 15:04 +0000
+
+If a value is omitted, it is treated as 0 (or 1, for the dates). When the timezone is omitted (or unknown), UTC is inferred. Keep in mind that the named timezones available depends on the computer running MQE.
 
 ### Describe All
 

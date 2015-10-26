@@ -42,7 +42,9 @@ MQE uses Blueflood to store metric data. This means that in your infrastructure,
 
 In order to make searching metric possible, MQE stores metadata about metric names in a Cassandra cluster. (Cassandra is a NoSQL database that Blueflood uses internally to store metric data). However, in order to know what metrics exist, MQE needs to be told about them. Blueflood lacks an indexing system which is useful to MQE in order to update its metric data.
 
-All BLueflood metric names need to be sent to MQE so that it can index them for searching. The recommended way to do this is to create a metrics indexer that uses the MQE API to add each name to MQE's Cassandra store. TODO: explain how to do this
+Therefore, MQE provides an indexing system which is backed by Cassandra. However, in order to be able to index metrics, it needs to know that they exist. For this reason, you'll need to set up a service which receives Blueflood's metric names so that they can be added into MQE. There is an example ingestion service over HTTP in `demo/ingest`. (TODO: merge the demo PR). MQE gradually clears out old metric names, so you'll need to re-ingest metrics periodically. 
+
+The example fake-data emitter in `demo/emit` writes metric points to both Blueflood and the example MQE HTTP ingestion service.
 
 # The MQE Setup Tutorial
 
@@ -50,7 +52,7 @@ This tutorial will help you set up MQE on a local machine, along with Cassandra 
 
 ## Dependencies
 
-MQE is written in Go. In order to use it, you'll have to [set up and install Go](https://golang.org/doc/install). Once you've done that, run `go get github.com/square/metric` to get the MQE source. You'll also have to get its Go dependencies:
+MQE is written in Go. In order to use it, you'll have to [install Go](https://golang.org/doc/install). Once you've done that, run `go get github.com/square/metric` to get the MQE source. You'll also have to get its Go dependencies:
 
 ```
 go get github.com/gocql/gocql
@@ -68,7 +70,7 @@ MQE stores its metadata in Cassandra, and uses Blueflood as a backend for the ti
 
 First you'll need to (get Cassandra](http://cassandra.apache.org/). As of time of writing, Cassandra is on version 2.1.9.
 
-Download the binaries to a development folder somewhere on your computer. I just put it in `~/apache-cassandra-2.1.9`. I'll refer to this directory as `$CASSANDRA` from here on.
+For setting up the demo, download the binaries to a development folder somewhere on your computer. I just put it in `~/apache-cassandra-2.1.9`. I'll refer to this directory as `$CASSANDRA` from here on.
 
 You can start the Cassandra instance on the default port 9160 by running `$CASSANDRA/bin/cassandra`. This starts the Cassandra instance in a new process. *Note:* Stopping Cassandra seems to require looking for its processes and killing them manually. There doesn't seem to be a good way to automatically stop it.
 
@@ -80,7 +82,7 @@ Queries to Cassandra can be performed through the `$CASSANDRA/bin/cqlsh` command
 
 The Blueflood GitHub project has a [10 minute setup guide](https://github.com/rackerlabs/blueflood/wiki/10minuteguide) which describes how to set it up. You'll need Maven and Cassandra to be installed to complete it.
 
-*Note:* While running `mvn package -P all-modules`, a test failed. The test assumes that a map will be serialized in a particular order, which is no longer the case. TODO: upstream PR to fix this issue. I fixed the testcase by changing the expected value to the one which was printed. The effected file was `/blueflood/blueflood-core/src/test/java/com/rackspacecloud/blueflood/io/serializers/IMetricSerializerTest.java`.
+*Note:* While running `mvn package -P all-modules`, a test failed. The test assumes that a map will be serialized in a particular order, which is no longer the case. The affected file was `/blueflood/blueflood-core/src/test/java/com/rackspacecloud/blueflood/io/serializers/IMetricSerializerTest.java`. The test itself can simply be corrected to reflect the correct (actual) output on your machine. (TODO: upstream patch) 
 
 After following the 10-minute-guide, you'll have an "uber JAR" which contains Blueflood and all its dependencies. Put this JAR into a new directory. I'll refer to this directory as `$BLUEFLOOD` for the rest of this tutorial.
 
@@ -215,5 +217,3 @@ This creates the `metrics_indexer` keyspace and adds tables for each type of the
 ### Generating Fake Data to Test MQE
 
 TODO: merge https://github.com/square/metrics/pull/232; so demo data generator/ingestion is available
-
-TODO: write example MQE configuration file

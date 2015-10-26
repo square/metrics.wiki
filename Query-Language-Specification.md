@@ -17,6 +17,8 @@ MQEL has several types of data:
 
 Numbers are signed values written in decimal notation (`15`, `-8`, `25.2`, `-16.00`). They may also be written in scientific notation (`1.3e5` or `7e-6`).
 
+Anywhere that a series list is required, a number can be implicitly converted into a series list. The number will become a time series of constant value, having no tags.
+
 ### Durations
 
 Durations are integers suffixed with a unit of time, and represent a measured duration of time. Examples: (`30s`, `5m`, `-10h`, `7hr`, `3d`, `2w`, `4M`, `4mo`, `2y`, `1yr`). These are all of the valid suffixes.
@@ -92,33 +94,45 @@ will list all tag values associated with the metric called `cpu.userspace.percen
 
 All associated values with be listed for each tag. Due to the potential for very large numbers of tagsets associated to a given metric, the `describe` command does not list complete tagsets, only the sets of values that each tag can take one.
 
-For example, if there are the tagsets `{host: host15, app: webserver}, {host: host15, app: database}, {host: host18, app: webserver}, {host: host19, app: webserver}` then performing `describe cpu.userspace.percent` will tell you:
+For example, if there are the tagsets `{host: host14, app: database }, {host: host15, app: webserver}, {host: host15, app: database}, {host: host18, app: webserver}, {host: host19, app: webserver}` then performing `describe cpu.userspace.percent` will tell you:
 
 |   Host  |
 |---------|
+| Host 14 |
 | Host 15 |
-| Host 17 |
+| Host 18 |
 | Host 19 |
 
 |    App    |
 |-----------|
-| webserver |
 | database  |
+| webserver |
 
 ### Describe [metric] where [condition]
 
-You can filter the metrics to be described by an arbitrary condition, specified in (TODO: write documentation on conditions)
-
-For example, if you're only interested in tagsets related to your webserver, you can perform
+For metrics that have a lot of associated tagsets, finding the ones that you're looking for may be difficult. You can limit the tagsets that are returned by adding a `where` clause:
 
 ```
-describe cpu.userspace.percent where app = 'webserver'
+describe cpu.userspace.percent where app = 'database'
 ```
 
-Or, if you want to exclude a particular set of hosts, you could write
+This query will only produce tag values associated to time series that have `app = 'database'`. For example, from the above example, you'll get
+
+|   Host  |
+|---------|
+| Host 14 |
+| Host 15 |
+
+|   App    |
+|----------|
+| database |
+
+Since only hosts 14 and 15 have time series where `app = 'database'`.
+
+Or, for example, if you want to exclude a particular set of hosts, you could write
 
 ```
-describe cpu.userspace.percent where not host in ('host12', 'host13')
+describe cpu.userspace.percent where not host in ('host14', 'host17')
 ```
 
 ### describe metrics where [tag] = [value]
@@ -131,7 +145,9 @@ In order to make it easier to discover metrics associated with a given applicati
 describe metrics where app = 'webserver'
 ```
 
-Due to the difficulty of performing this reverse-lookup for large numbers of metric tagsets, compound conditions cannot be used. (TODO: evaluate if a fix is reasonable)
+This query will list all metrics where at least one time series with that metric name has the tag `app` whose value is `webserver`.
+
+Due to the difficulty of performing this reverse-lookup for large numbers of metric tagsets, compound conditions cannot be used in `describe metrics where ...`.
 
 ### select
 
@@ -212,15 +228,84 @@ from -30m to now
 
 ##### Joins
 
-TODO
+Suppose that you have a `cpu.percent` metric which lists the percentage of logical cores that an application is using, and you have a `cpu.limit` which is the maximum allowable usage for a given application.
+
+Then if you want to know how much of the limit is being consumed, you can perform the query
+
+```
+select cpu.percent/ cpu.limit * 100
+from -30m to now
+```
+
+The arithmetic operators `+`, `-`, `*`, and `/` are defined so that they perform inner joins on the series list on which they operate.
+
+To evaluate `A + B`, the cartesian product of `A` and `B` is computed. This consists of all pairs `(a, b)` where `a` is from `A` and `b` is from `B`.
+
+Of these pairs, any pair where the left and right component disagree on a tag (for example, the left series has `app = 'webserver'` and the right has `app = 'database'`) are rejected. If one of the components has a tag that the other is missing, then there is no inconsistency.
+
+All of the remaining pairs of series are combined by using the chosen operator, summing, subtracting, multiplying, or dividing corresponding entries in their values. If data is missing for either operand at a given point in time, the resulting value will also be missing.
+
+Keep in mind that performing `A + B` can product anywhere between 0 and `|A| * |B|` resulting time series.
 
 ##### Transformations
 
-TODO
+Transformations operate separately on each time series in a series list. The simplest do things like computing derivatives or integrals.
+
+```
+select transform.rate( http.connection.count )
+from -30m to now
+```
+
+This query will compute the queries-per-second for all HTTP pages. The function `transform.rate` automatically scales the result to the unit of `X per second` so you don't need to do manual scaling. In addition, `rate` is designed to work on increasing counters that reset periodically. If the data drops, `rate` won't show a negative value where the drop occurs.
+
+If you want to detect drops, you can use `transform.derivative`. For example, to find how many connections are being added or removed for a given service, you could evaluate
+
+```
+select transform.derivative( rpc.active_connections )
+from -30m to now
+```
+
+Some transformations can take extra parameters. For example, you can perform a moving average with a specified window, if your data is especially rough or noisy:
+
+```
+select transform.moving_average( cpu.percent, 5m )
+from -3hr to now
+```
+
+The second parameter to `moving_average` is a duration. `moving_average` automatically extends the range of the request to fetch an extra `5m` of data so that it can accurately compute the moving average for even the early data in the query.
+
+Imagine that you want to compare the data today to the data from last week. For this, you can use the `transform.timeshift` function.
+
+```
+select cpu.percent / transform.timeshift( cpu.percent, -1w ) * 100
+from -1d to now
+```
+
+The result will be the percent increase over last week's CPU consumption.
 
 ##### Filters
 
-TODO
+Filters reduce the number of time series in a series list, to select only the ones that are important or interesting. For example, suppose that you wanted to find the top 5 most CPU-intensive hosts for Cassandra.
+
+```
+select filter.highest_mean(cpu.percent, 5)
+where app = 'cassandra'
+from -30m to now
+```
+
+The query will result in only the top 5 timeseries, sorted by their mean value in the queried interval. You can choose to select the `highest` or the `lowest`, or by the `mean`, `min`, or `max` of the interval.
+
+Additionally, sometimes you'll want a bit of extra context for the results of the filter. For example, a recent spike might cause a host to climb to the #5 in CPU usage, but if you expand the window to see its behavior prior to this point, it drops down to #50, making it hard to observe its behavior.
+
+For this, you can use the `filter.recent_highest_mean` function:
+
+```
+select filter.highest_mean(cpu.percent, 5, 1hr)
+where app = 'cassandra'
+from -4hr to now
+```
+
+The time series will be shown with data from the past 4 hours. However, when choosing which ones to filter out, only the most recent hour of data will be used. This allows you to get a little extra context on data that unexpectedly rises or drops.
 
 ##### Miscellanea
 

@@ -323,64 +323,157 @@ TODO
 
 TODO
 
-### Metric-Local Conditions
-
-TODO
-
 ## Function Reference
 
 ### Aggregates
 
-* `aggregate.sum`
-* `aggregate.mean`
-* `aggregate.min`
-* `aggregate.max`
-* `aggregate.total`
-* `aggregate.count`
+Aggregate functions can take a `group by ...` or a `collapse by ...` modifier. After using the tags (and the modifier, if present) to place the time series into groups, each group is condensed into a single time series.
+
+#### `aggregate.sum(series)`
+
+Corresponding points are summed into the resulting time series. Missing values are treated as 0.
+
+If all data is missing then the result will be missing.
+
+#### `aggregate.mean(series)`
+
+Corresponding points in time are averaged into the resulting time series. Missing values are ignored. If all data is missing then the result will be missing.
+
+#### `aggregate.min(series)`
+
+Each point in the result is the minimum of all corresponding points in the metric in the group. Missing values are ignored. If all data is missing then the result will be missing. 
+
+#### `aggregate.max(series)`
+
+Each point in the result is the maximum of all corresponding points in the metric in the group. Missing values are ignored. If all data is missing then the result will be missing.
+
+#### `aggregate.total(series)`
+
+Counts the total number of series in the group. Therefore, this measure will be constant and strictly positive for the entire time range.
+
+#### `aggregate.count(series)`
+
+Counts the total number of non-missing values at this point in time. For example, if there are 10 series in the group, and at time `t` 2 of them are missing, then the result will be 8.
 
 ### Joins
 
-* `+`
-* `-`
-* `*`
-* `/`
+Joins perform an inner join on the two operands (matching by tag sets) keeping only those joined pairs whose tags are consistent. The results are then pairwise combined using the associated operator.
+
+#### `+`
+
+Sums the time series. If either operand has a missing value, the result will also have a missing value.
+
+#### `-`
+
+Subtracts the time series. If either operand has a missing value, then the result will also have a missing value.
+
+#### `*`
+
+Multiplies the time series. If either operand has a missing value, then the result will also have a missing value.
+
+#### `/`
+
+Divides the time series. If either operand has a missing value, or the if the right operand is 0, then the result will also have a missing value.
 
 ### Transforms
 
-* `transform.log`
-* `transform.abs`
-* `transform.derivative`
-* `transform.rate`
-* `transform.integral`
-* `transform.cumulative`
-* `transform.moving_average`
-* `transform.timeshift`
-* `transform.lower_bound`
-* `transform.upper_bound`
-* `transform.bound`
-* `transform.nan_keep_last`
-* `transform.nan_fill`
-* `transform.alias`
+Transforms change each time series independently. They sometimes take extra parameters to describe their behavior.
+
+#### `transform.log(series)`
+
+Each time series in the argument is transformed by the logarithm. Non-positive values are replaced with `NaN`, so they become missing. Missing values remain missing.
+
+#### `transform.abs(series)`
+
+Each time series in the argument is transformed by the absolute value. Missing values remain missing.
+
+#### `transform.derivative(series)`
+
+The series is transformed by its time-scaled derivative, in units of `values/second`. Missing values remain missing. The time range is expanded one point into the past in order to calculate a correct derivative for the first point in the series.
+
+`y[n] = (x[n] - x[n-1]) / resolution`
+
+#### `transform.rate(series)`
+
+The `transform.rate` function is intended to be applied to series that represent non-decreasing counters. It computes a non-negative derivative.
+
+if `x[n-1] < x[n]` then `y[n] = (x[n] - x[n-1]) / resolution`
+
+otherwise `y[n] = (x[n] - x[0]) / resolution`
+
+There's a special case to if `x[n] < x[n+1]` and `x[n] < x[n-1]` then `y[n] = 0`. This prevents erroneous upward spikes if it takes more than one slot for the count to drop to 0, due to downsampling.
+
+#### `transform.integral(series)`
+
+The series is substituted with its integral value, scaled to time (interpreting the input as having units of `x/second` produces a series with units of `x`).
+
+The integral is taken from the start of the time range.
+
+#### `transform.cumulative(series)`
+
+This function computes the cumulative sum of the series. Generally, you want to use `transform.integral` instead, because `cumulative` depends heavily on the resolution of the data you're querying.
+
+#### `transform.moving_average(series, duration)`
+
+This function computes a moving average over the specified duration. It fetches extra data prior to the start of the timerange in order to get an accurate average for all values.
+
+Missing data is ignored. If all data in a given interval is missing, then the resulting value is also missing.
+
+#### `transform.timeshift(series, time)`
+
+The function shifts the query forward or backward in time (depending on the sign of the second parameter).
+
+#### `transform.lower_bound(series, lower_bound)`
+
+This function places a lower bound on the values of the series. For example, `transform.lower_bound(series, 0)` will cause all values to be non-negative. Missing values are unchanged.
+
+#### `transform.upper_bound(series, upper_bound)`
+
+This function places a lower bound on the values of the series. For example, `transform.lower_bound(series, 100)` will cause all values to be at most 100. Missing values are unchanged.
+
+#### `transform.bound(series, lower_bound, upper_bound)`
+
+This function places a lower and upper bound on the values of the series. Missing values are unchanged.
+
+#### `transform.nan_fill(series, scalar)`
+
+This function replaces every missing value with the specified scalar.
+
+#### `transform.nan_keep_last(series)`
+
+This function causes every missing value to be replaced by the most recent not-missing value before it. Keep in mind that data which is missing in the initial part of your time range will not be filled in.
+
+#### `transform.alias(series, name)`
+
+This function assigns a new (string) name to the series.
 
 ### Filters
 
-* `filter.lowest_max`
-* `filter.lowest_min`
-* `filter.lowest_mean`
-* `filter.highest_max`
-* `filter.highest_min`
-* `filter.highest_mean`
-* `filter.recent_lowest_max`
-* `filter.recent_lowest_min`
-* `filter.recent_lowest_mean`
-* `filter.recent_highest_max`
-* `filter.recent_highest_min`
-* `filter.recent_highest_mean`
+Filters reduces the number of series in the result to `n`. They also sort the series in the order desired (if you filter for the lowest, the first will be the lower result; if you filter for the highest, the first will be the highest result). If there are fewer than `n` series, they will be sorted, but all will be returned unchanged.
+
+The filter-recent functions only consider the most recent `time` interval of the time range when computing the value to sort each series. This allows you to gain additional context on the series without causing historical data to change which series are selected.
+
+#### `filter.lowest_max(series, n)`
+#### `filter.lowest_min(series, n)`
+#### `filter.lowest_mean(series, n)`
+#### `filter.highest_max(series, n)`
+#### `filter.highest_min(series, n)`
+#### `filter.highest_mean(series, n)`
+#### `filter.recent_lowest_max(series, n, time)`
+#### `filter.recent_lowest_min(series, n, time)`
+#### `filter.recent_lowest_mean(series, n, time)`
+#### `filter.recent_highest_max(series, n, time)`
+#### `filter.recent_highest_min(series, n, time)`
+#### `filter.recent_highest_mean(series, n, time)`
 
 ### Others
 
-* `tag.set`
-* `tag.drop`
+#### `tag.set(series, key, value)`
 
+This adds a tag to the series, with the specified value. Series which already have the tag have their value updated.
+
+#### `tag.drop(series, key)`
+
+This removes a tag from the series. If the series does not have this tag, it is unchanged.
 
 

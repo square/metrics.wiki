@@ -330,18 +330,23 @@ TODO
 ## Function Reference
 
 ### Aggregates
+
 * `aggregate.sum`
 * `aggregate.mean`
 * `aggregate.min`
 * `aggregate.max`
 * `aggregate.total`
 * `aggregate.count`
+
 ### Joins
+
 * `+`
 * `-`
 * `*`
 * `/`
+
 ### Transforms
+
 * `transform.log`
 * `transform.abs`
 * `transform.derivative`
@@ -356,7 +361,9 @@ TODO
 * `transform.nan_keep_last`
 * `transform.nan_fill`
 * `transform.alias`
+
 ### Filters
+
 * `filter.lowest_max`
 * `filter.lowest_min`
 * `filter.lowest_mean`
@@ -369,7 +376,9 @@ TODO
 * `filter.recent_highest_max`
 * `filter.recent_highest_min`
 * `filter.recent_highest_mean`
+
 ### Others
+
 * `tag.set`
 * `tag.drop`
 

@@ -139,8 +139,6 @@ describe cpu.userspace.percent where not host in ('host14', 'host17')
 
 In order to make it easier to discover metrics associated with a given application, environment, datacenter, service, host, etc., you can query metrics for having a particular tag value. For example,
 
-(TODO: address potential bugs in the `describe metrics where ...` query)
-
 ```
 describe metrics where app = 'webserver'
 ```
@@ -312,6 +310,16 @@ The time series will be shown with data from the past 4 hours. However, when cho
 TODO
 
 ##### Pipes
+
+To avoid large amounts of nesting in MQE expressions, "pipes" are provided as an alternate syntax to function calls.
+
+Instead of writing `f(a, b, c)`, you can write `a | f(b, c)`. As a special case, `f(x)` can be written `x | f`.
+
+You can chain pipes, so that `f(g(x))` is the same as `x | g | f`.
+
+Functions that use `group by` can still be piped. For example, `aggregate.sum(cpu group by app)` can be written as `cpu | aggregate.sum(group by app)`.
+
+Keep in mind that `x|f + y|g` will be parsed as `((x|f) + y)|g` which is the same as `g(f(x) + y)`, and **not** the same as `f(x) + g(y)`. The same behavior occurs with all other infix operators.
 
 TODO
 

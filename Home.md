@@ -214,6 +214,56 @@ create table metric_name_set (
 
 This creates the `metrics_indexer` keyspace and adds tables for each type of the metadata that MQE stores.
 
-### Generating Fake Data to Test MQE
 
-TODO: merge https://github.com/square/metrics/pull/232; so demo data generator/ingestion is available
+### Running an Indexer
+
+The indexer is a system which takes emitted metrics and places them into the `metrics_indexer` table that MQE uses to perform queries. There are several ways that you can implement such an indexing service, but the basic principle is the same: it receives metric names, and stores them in the appropriate database.
+
+MQE provides a sample indexer in `metrics/demo/ingest`. Launch the indexer with the appropriate arguments (referring to your running Blueflood and Cassandra instances). (Note: in a production system, it would be far better for Blueflood and MQE to have separate Cassandra instances).
+
+#### Building Your Own Indexer
+
+You'll probably want to develop your own indexer. In order to assist you, MQE provides an interface called `MetricMetadataAPI` which allows you to store and retrieve data from the MQE metadata store. An indexer is only interested in storing data. `MetricMetadataAPI` has two relevant methods:
+
+```
+// AddMetric adds the metric to the system.
+AddMetric(metric TaggedMetric, context MetricMetadataAPIContext) error
+// Bulk metrics addition
+AddMetrics(metric []TaggedMetric, context MetricMetadataAPIContext) error
+```
+
+Ignoring `context` for now, you'll see that these methods require *tagged* metrics. Your metrics may look more like `app.host.metric.name.with.dots` which isn't in a tagged format. To assist with the conversion between untagged metric names and tagged metrics, MQE provides the `metrics/conversion_rule` package. Examples of conversion rules can be found in `demo/conversion_rules`.
+
+These rules apply to the demo emission package, which leads us to:
+
+### Emitting Metrics
+
+MQE defers the storage of time-series data to Blueflood. For this reason, ultimately all published metrics go to two places:
+
+* to Blueflood, where they are stored
+* to the indexer (which only wants the name, not the value) and into the MQE metadata table
+
+In `metrics/demo/emit`, you'll find a project which emits fake data (some simple random walks) for you to look at. It's designed to automatically send all datapoints to two places: the name and value to a blueflood instance, and then just the name to an indexer service (both over HTTP).
+
+If you start up the emitter, then MQE's metadata will all be set up.
+
+### Starting the UI
+
+Once your Cassandra instance is ready, your Blueflood instance is launched and stores some metric data, and you have a source of metric data and something that indexes it for MQE, you're ready to start the UI.
+
+`go run metrics/main/ui.go --config metrics/demo/example-config.yaml`
+
+Then head to `http://localhost:1777` (specified in `example-config.yaml`) and you'll get the MQE UI.
+
+Run a `describe all` query to get a list of all (3) tagged metric names.
+
+* cpu.percentage
+* connection.http.latency
+* connection.http.count
+
+Each of these metrics corresponds to dozens of time-series: one for each app, and for each host.
+
+Run `describe connection.http.latency` to get a list of all the time-series associated with this metric name.
+
+Now, run `select connection.http.latency from -30m to now`. You'll see a graph of these time-series for the past 30 minutes.
+

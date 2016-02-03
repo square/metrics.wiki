@@ -80,7 +80,7 @@ Queries to Cassandra can be performed through the `$CASSANDRA/bin/cqlsh` command
 
 [Blueflood](http://blueflood.io/) is a Java database for storing timeseries data. Internally, it's backed by Cassandra. It offers a few extra features, like automated rollups for older data and the ability to sample by mean, min, or max. As of time of writing, Blueflood is on version 2.0.0.
 
-The Blueflood GitHub project has a [10 minute setup guide](https://github.com/rackerlabs/blueflood/wiki/10minuteguide) which describes how to set it up. You'll need Maven and Cassandra to be installed to complete it.
+The Blueflood GitHub project has a [10 minute setup guide](https://github.com/rackerlabs/blueflood/wiki/10-Minute-Guide) which describes how to set it up. You'll need Maven and Cassandra to be installed to complete it.
 
 *Note:* While running `mvn package -P all-modules`, a test failed. The test assumes that a map will be serialized in a particular order, which is no longer the case. The affected file was `/blueflood/blueflood-core/src/test/java/com/rackspacecloud/blueflood/io/serializers/IMetricSerializerTest.java`. The test itself can simply be corrected to reflect the correct (actual) output on your machine. (TODO: upstream patch) 
 

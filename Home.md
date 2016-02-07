@@ -1,136 +1,77 @@
-Welcome to the Metrics Query Engine wiki!
+### Introduction
 
-# What's it for?
+Metrics Query Engine(MQE) provides SQL-like interface to time series data with powerful functions.
 
-The Metrics Query Engine (MQE) provides a way for you to query metric information about the status and activity of your applications, servers, and hosts.
-
-MQE is currently best-suited to working alongside [Blueflood](bluueflood.io) a metric service which stores timeseries data. Blueflood assigns each measurement a name, and stores associated metric data as a collection of (time, value) pairs. It also performs automated rollups on old data.
-
-However, when there are a very large number of metrics to keep track of, since Blueflood stores its metric names simply as strings, there is no good way to discover or query them programmatically. Additionally, it functions exclusively as a timeseries data store, and does not provide an interface for performing complex queries.
-
-MQE uses Blueflood to store metrics, while providing a means to query them by structured *tags* and to perform complex queries using a SQL-like language.
-
-For example, to find which 10 pages have the highest HTTP latency on your webserver across all nodes, you can write a query like
+For example, to find which 10 endpoints have the highest HTTP latency on your web application farm:
 
 ```
 select connection.http.latency
-| aggregate.sum(group by page)
+| aggregate.sum(group by endpoint)
 | filter.highest_mean(10)
-where application = 'webserver'
+where application = 'httpd'
 from -2hr to now
 ```
+In MQE terminology `connection.http.latency` is the metric with tags `endpoint` and `application`.
 
-Here we see the MQE metric name `connection.http.latency`, and refer to its tags `page` and `application`. For example, a corresponding metric name in Blueflood might be `webserver.box7.connection.http.login.latency` (where the `application` is `'webserver'`, the `host` is `'box7'`, and the `page` is `'login'`). MQE automatically keeps track of the Blueflood metric names associated with each MQE metric name, so they don't need to be mentioned in the queries.
+### Infrastructure
 
-The command
+MQE currently works best with Blueflood (based on cassandra) to store metric data. MQE provides an indexing system which is backed by Cassandra to automatically de-serialize dot-separated names.
 
-```
-describe all
-```
+MQE theoretically can work with any time series data store with support for tags. Please see demo folder for example implementation. Better documentation coming soon!
 
-will list all MQE metric names, and if you find one you want to learn more about, you can perform
+### Setup
 
-```
-describe connection.http.latency
-```
+This tutorial will help you set up MQE on a local machine, along with Cassandra and Blueflood instances.
 
-to get a description of all of the tags associated with the `connection.http.latency` MQE metric name.
+###### MQE
+  * get go
+  * go get -u -v github.com/square/metrics/...
 
-# MQE Infrastructure
+###### Cassandra
+  * wget http://archive.apache.org/dist/cassandra/2.0.16/apache-cassandra-2.0.16-bin.tar.gz
+  * tar zxvf apache-cassandra-2.0.16-bin.tar.gz
+  * cd apache-cassandra-2.0.16 && ./bin/cassandra # starts cassandra on port 7200 locally
 
-MQE uses Blueflood to store metric data. This means that in your infrastructure, you will need to send all of your metric information to Blueflood, differentiating metric information by their names. For this reason, it is best to use dot-separated terms corresponding to tag values. MQE provides a method of automatically converting Blueflood-style names into tagged MQE names, so that when new metrics start to appear, they will be available through MQE's queries almost right away.
+More detailed instructions on http://wiki.apache.org/cassandra/GettingStarted
 
-In order to make searching metric possible, MQE stores metadata about metric names in a Cassandra cluster. (Cassandra is a NoSQL database that Blueflood uses internally to store metric data). However, in order to know what metrics exist, MQE needs to be told about them. Blueflood lacks an indexing system which is useful to MQE in order to update its metric data.
-
-Therefore, MQE provides an indexing system which is backed by Cassandra. However, in order to be able to index metrics, it needs to know that they exist. For this reason, you'll need to set up a service which receives Blueflood's metric names so that they can be added into MQE. There is an example ingestion service over HTTP in `demo/ingest`. (TODO: merge the demo PR). MQE gradually clears out old metric names, so you'll need to re-ingest metrics periodically. 
-
-The example fake-data emitter in `demo/emit` writes metric points to both Blueflood and the example MQE HTTP ingestion service.
-
-# The MQE Setup Tutorial
-
-This tutorial will help you set up MQE on a local machine, along with Cassandra and Blueflood instances. It also provides information on integration with [Square's inspect package for Go](github.com/square/inspect) (TODO) and a mock data source for testing the set up.
-
-## Dependencies
-
-MQE is written in Go. In order to use it, you'll have to [install Go](https://golang.org/doc/install). Once you've done that, run `go get github.com/square/metric` to get the MQE source. You'll also have to get its Go dependencies:
+###### Blueflood
+  * git clone https://github.com/rackerlabs/blueflood.git
+  * cd blueflood
+  * mvn package -P all-modules # generates "uber" JAR with all dependencies
+  * Setup blueflood.conf with query/ingestion only
 
 ```
-go get github.com/gocql/gocql
-go get gopkg.in/yaml.v2
-```
-
-MQE depends on the following software:
-
-* Cassandra
-* Blueflood
-
-MQE stores its metadata in Cassandra, and uses Blueflood as a backend for the timeseries data. Blueflood uses Cassandra to store its data under-the-hood. Because of this, in this tutorial, the Cassandra instance will be shared by the MQE application and the Blueflood application. *Note:* Don't do this in a production setting; MQE and Blueflood should have separate Cassandra instances.
-
-### Setting up Cassandra
-
-First you'll need to (get Cassandra](http://cassandra.apache.org/). As of time of writing, Cassandra is on version 2.1.9.
-
-For setting up the demo, download the binaries to a development folder somewhere on your computer. I just put it in `~/apache-cassandra-2.1.9`. I'll refer to this directory as `$CASSANDRA` from here on.
-
-You can start the Cassandra instance on the default port 9160 by running `$CASSANDRA/bin/cassandra`. This starts the Cassandra instance in a new process. *Note:* Stopping Cassandra seems to require looking for its processes and killing them manually. There doesn't seem to be a good way to automatically stop it.
-
-Queries to Cassandra can be performed through the `$CASSANDRA/bin/cqlsh` command line interface. We'll come back to this once Blueflood and MQE are installed.
-
-### Setting up Blueflood
-
-[Blueflood](http://blueflood.io/) is a Java database for storing timeseries data. Internally, it's backed by Cassandra. It offers a few extra features, like automated rollups for older data and the ability to sample by mean, min, or max. As of time of writing, Blueflood is on version 2.0.0.
-
-The Blueflood GitHub project has a [10 minute setup guide](https://github.com/rackerlabs/blueflood/wiki/10-Minute-Guide) which describes how to set it up. You'll need Maven and Cassandra to be installed to complete it.
-
-*Note:* While running `mvn package -P all-modules`, a test failed. The test assumes that a map will be serialized in a particular order, which is no longer the case. The affected file was `/blueflood/blueflood-core/src/test/java/com/rackspacecloud/blueflood/io/serializers/IMetricSerializerTest.java`. The test itself can simply be corrected to reflect the correct (actual) output on your machine. (TODO: upstream patch) 
-
-After following the 10-minute-guide, you'll have an "uber JAR" which contains Blueflood and all its dependencies. Put this JAR into a new directory. I'll refer to this directory as `$BLUEFLOOD` for the rest of this tutorial.
-
-You'll have to create the following files in the `$BLUEFLOOD` directory:
-
-* `blueflood-all-2.0.0-SNAPSHOT-jar-with-dependencies.jar`: the uber JAR
-* `blueflood.conf`: the configuration file (see below for example, mostly borrowed from the Blueflood 10 minute guide)
-* `blueflood-log4j.properties` a log configuration file (see below for example, mostly borrowed from the Blueflood 10 minute guide)
-* `start.sh` a shell file for launching the Blueflood JAR
-
-An example `blueflood.conf` file:
-
-```
+cat >blueflood.conf <<BLUEFLOODCONF
 # default cassandra
 CASSANDRA_HOSTS=127.0.0.1:9160
 DEFAULT_CASSANDRA_PORT=9160
 ROLLUP_KEYSPACE=DATA
-
 # http for ingestion/query
 INGESTION_MODULES=com.rackspacecloud.blueflood.service.HttpIngestionService
 QUERY_MODULES=com.rackspacecloud.blueflood.service.HttpQueryService
-
 ZOOKEEPER_CLUSTER=NONE
-
 # allow ingestions and queries
 INGEST_MODE=TRUE
 QUERY_MODE=TRUE
-
 # no rollups yet
 ROLLUP_MODE=FALSE
-
 # ingest on port 1776
 HTTP_INGESTION_PORT=1776
 HTTP_INGESTION_HOST=localhost
-
 # query on port 1777
 HTTP_METRIC_DATA_QUERY_PORT=1777
 HTTP_QUERY_HOST=localhost
+BLUEFLOODCONF
 ```
 
-*Ingestion* is where metrics data are sent to be recorded in the Blueflood database. *Query* is the HTTP host to contact to retrieve timeseries data from the database. Note that ingestion happens on port 1776 and querying happens on port 1777. (You can of course change these to whatever you want).
+  * Configure logging for blueflood
 
-An example `blueflood-log4j.properties` file:
 ```
+cat >blueflood-log4j.properties <<BLUEFLOODLOG
 log4j.appender.console=org.apache.log4j.ConsoleAppender
 log4j.appender.console.layout=org.apache.log4j.PatternLayout
 log4j.appender.console.layout.ConversionPattern=%d{yyyy-MM-dd HH:mm:ss} %-5p %-20.20c{1}:%-3L - %m%n
-log4j.logger.com.rackspacecloud.blueflood=DEBUG # Change to DEBUG for more output from Blueflood
+log4j.logger.com.rackspacecloud.blueflood=DEBUG
 log4j.logger.httpclient.wire.header=WARN
 log4j.logger.httpclient.wire.content=WARN
 log4j.logger.org.apache.http.client.protocol=INFO
@@ -138,29 +79,20 @@ log4j.logger.org.apache.http.wire=INFO
 log4j.logger.org.apache.http.impl=INFO
 log4j.logger.org.apache.http.headers=INFO
 log4j.rootLogger=INFO, console
+BLUEFLOODLOG
+```
+  * Setup blueflood schema in cassandra
+
+```
+~/apache-cassandra-2.0.16/bin/cqlsh 127.0.0.1 -f ./src/cassandra/cli/load.cdl
 ```
 
-And a start script for `start.sh`:
-
+  * Start blueflood
 ```
-#!/bin/bash
-/usr/bin/java \
-	-Dblueflood.config=file://$BLUEFLOOD/blueflood.conf \
-	-Dlog4j.configuration=file://$BLUEFLOOD/blueflood-log4j.properties \
-	-Xms1G \
-	-Xmx1G \
-	-Dcom.sun.management.jmxremote.authenticate=false \
-	-Dcom.sun.management.jmxremote.ssl=false \
-	-Djava.rmi.server.hostname=localhost \
-	-Dcom.sun.management.jmxremote.port=9180 \
-	-classpath blueflood-all-2.0.0-SNAPSHOT-jar-with-dependencies.jar com.rackspacecloud.blueflood.service.BluefloodServiceStarter 2>&1
+/usr/bin/java -Dblueflood.config=file://$BLUEFLOOD/blueflood.conf -Dlog4j.configuration=file://$BLUEFLOOD/blueflood-log4j.properties -Xms1G -Xmx1G -classpath $BLUEFLOOD/./blueflood-all/target/blueflood-all-2.0.0-SNAPSHOT-jar-with-dependencies.jar  com.rackspacecloud.blueflood.service.BluefloodServiceStarter
 ```
 
-Note the reference to `$BLUEFLOOD` in the configuration. TODO: I'm not sure if environment variables will actually expand here.
-
-Once you've started the server, go ahead and try to ingest and query some metrics as the 10-minute-guide suggests, to check that everything is working so far.
-
-### Metrics Conversion
+#### Metrics Conversion
 
 MQE is designed to process Blueflood metrics as dot-separated names such as
 
@@ -215,7 +147,7 @@ create table metric_name_set (
 This creates the `metrics_indexer` keyspace and adds tables for each type of the metadata that MQE stores.
 
 
-### Running an Indexer
+#### Running an Indexer
 
 The indexer is a system which takes emitted metrics and places them into the `metrics_indexer` table that MQE uses to perform queries. There are several ways that you can implement such an indexing service, but the basic principle is the same: it receives metric names, and stores them in the appropriate database.
 
@@ -266,4 +198,3 @@ Each of these metrics corresponds to dozens of time-series: one for each app, an
 Run `describe connection.http.latency` to get a list of all the time-series associated with this metric name.
 
 Now, run `select connection.http.latency from -30m to now`. You'll see a graph of these time-series for the past 30 minutes.
-

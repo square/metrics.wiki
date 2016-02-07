@@ -93,7 +93,7 @@ BLUEFLOODLOG
   * go get -u -v github.com/square/metrics/...
   * ~/apache-cassandra-2.0.16/bin/cqlsh 127.0.0.1 -f ~/metrics/schema/schema.cql
 
-###### Demo
+##### Demo
 
   * Indexer - that converts blueflood names into tags based on specified rules 
 ```

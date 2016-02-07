@@ -101,7 +101,7 @@ $GOPATH/bin/ingest -cassandra-host 127.0.0.1 -listen-on 7774 -rule-path $GOPATH/
 ```
    * Emit - emit sample metrics for demo
 ```
-$GOPATH/bin/emit -blueflood-address "http://localhost:19000/v2.0/tenant-id/ingest" -mqe-ingestion-address "127.0.0.1:7774"
+$GOPATH/bin/emit -blueflood-address "http://localhost:1776/v2.0/tenant-id/ingest" -mqe-ingestion-address "127.0.0.1:7774"
 ```
    * Start UI
 ```

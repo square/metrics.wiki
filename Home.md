@@ -23,16 +23,17 @@ MQE theoretically can work with any time series data store with support for tags
 
 This tutorial will help you set up MQE on a local machine, along with Cassandra and Blueflood instances.
 
-###### MQE
-  * get go
-  * go get -u -v github.com/square/metrics/...
-
 ###### Cassandra
   * wget http://archive.apache.org/dist/cassandra/2.0.16/apache-cassandra-2.0.16-bin.tar.gz
   * tar zxvf apache-cassandra-2.0.16-bin.tar.gz
   * cd apache-cassandra-2.0.16 && ./bin/cassandra # starts cassandra on port 7200 locally
 
 More detailed instructions on http://wiki.apache.org/cassandra/GettingStarted
+
+###### MQE
+  * get go
+  * go get -u -v github.com/square/metrics/...
+  * ~/apache-cassandra-2.0.16/bin/cqlsh 127.0.0.1 -f ~/metrics/schema/schema.cql
 
 ###### Blueflood
   * git clone https://github.com/rackerlabs/blueflood.git

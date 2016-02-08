@@ -89,28 +89,33 @@ BLUEFLOODLOG
 
   * Start blueflood
 ```
-/usr/bin/java -Dblueflood.config=file://~blueflood/blueflood.conf -Dlog4j.configuration=file://~blueflood/blueflood-log4j.properties -Xms1G -Xmx1G -classpath ~blueflood/blueflood-all/target/blueflood-all-2.0.0-SNAPSHOT-jar-with-dependencies.jar  com.rackspacecloud.blueflood.service.BluefloodServiceStarter
+/usr/bin/java -Dblueflood.config=file://$HOME/blueflood/blueflood.conf -Dlog4j.configuration=file://$HOME/blueflood/blueflood-log4j.properties -Xms1G -Xmx1G -classpath $HOME/blueflood/blueflood-all/target/blueflood-all-2.0.0-SNAPSHOT-jar-with-dependencies.jar  com.rackspacecloud.blueflood.service.BluefloodServiceStarter
 ```
 
 ###### MQE
   * # install go
   * go get -u -v github.com/square/metrics/... # fetches and installs dependencies too
-  * ~/apache-cassandra-2.1.13/bin/cqlsh 127.0.0.1 -f ~/metrics/schema/schema.cql
+  * cd $GOPATH/src/github.com/square/metrics
+  * ~/apache-cassandra-2.1.13/bin/cqlsh 127.0.0.1 -f schema/schema.cql
 
 ##### Demo
 
   * Indexer - that converts blueflood names into tags based on specified rules 
 ```
-$GOPATH/bin/ingest -cassandra-host 127.0.0.1 -listen-on 7774 -rule-path $GOPATH/src/github.com/square/metrics/demo/conversion_rules
+cd $GOPATH/src/github.com/square/metrics
+go build ./demo/ingest/...
+./ingest -cassandra-host 127.0.0.1 -listen-on 7774 -rule-path demo/conversion_rules
 ```
    * Emit - emit sample metrics for demo
 ```
-$GOPATH/bin/emit -blueflood-address "http://localhost:1776/v2.0/tenant-id/ingest" -mqe-ingestion-address "http://127.0.0.1:7774/ingest"
+cd $GOPATH/src/github.com/square/metrics
+go build ./demo/emit/...
+./emit -blueflood-address "http://localhost:1776/v2.0/tenant-id/ingest" -mqe-ingestion-address "http://127.0.0.1:7774/ingest"
 ```
    * Start UI
 ```
 cd $GOPATH/src/github.com/square/metrics
-./main/ui/ui  -config-file ./demo/example-config.yaml
+go run ./main/ui/ui.go  -config-file ./demo/example-config.yaml
 ```
 
 Then head to `http://localhost:9007` (specified in `example-config.yaml`) and you'll get the MQE UI.

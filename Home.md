@@ -110,7 +110,7 @@ go build ./demo/ingest/...
 ```
 cd $GOPATH/src/github.com/square/metrics
 go build ./demo/emit/...
-./emit -blueflood-address "http://localhost:1776/v2.0/tenant-id/ingest" -mqe-ingestion-address "http://127.0.0.1:7774/ingest"
+./emit -blueflood-address "http://localhost:1776/v2.0/example-tenant/ingest" -mqe-ingestion-address "http://127.0.0.1:7774/ingest"
 ```
    * Start UI
 ```

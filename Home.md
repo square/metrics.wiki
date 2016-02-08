@@ -24,19 +24,22 @@ MQE theoretically can work with any time series data store with support for tags
 This tutorial will help you set up MQE on a local machine, along with Cassandra and Blueflood instances.
 
 ###### Cassandra
-  * wget http://archive.apache.org/dist/cassandra/2.0.16/apache-cassandra-2.0.16-bin.tar.gz
-  * tar zxvf apache-cassandra-2.0.16-bin.tar.gz
-  * cd apache-cassandra-2.0.16 && ./bin/cassandra # starts cassandra on port 7200 locally
+  * cd ~ # store at root; other commands will assume Cassandra is located here
+  * wget http://archive.apache.org/dist/cassandra/2.1.13/apache-cassandra-2.1.13-bin.tar.gz
+  * tar zxvf apache-cassandra-2.1.13-bin.tar.gz
+  * cd apache-cassandra-2.1.13 && ./bin/cassandra # starts cassandra on port 7200 locally
 
 More detailed instructions on http://wiki.apache.org/cassandra/GettingStarted
 
 ###### Blueflood
+  * cd ~
   * git clone https://github.com/rackerlabs/blueflood.git
   * cd blueflood
   * mvn package -P all-modules # generates "uber" JAR with all dependencies
-  * Setup blueflood.conf with query/ingestion only
+  * # Setup blueflood.conf with query/ingestion only
 
 ```
+cd ~/blueflood
 cat >blueflood.conf <<BLUEFLOODCONF
 # default cassandra
 CASSANDRA_HOSTS=127.0.0.1:9160
@@ -63,6 +66,7 @@ BLUEFLOODCONF
   * Configure logging for blueflood
 
 ```
+cd ~/blueflood
 cat >blueflood-log4j.properties <<BLUEFLOODLOG
 log4j.appender.console=org.apache.log4j.ConsoleAppender
 log4j.appender.console.layout=org.apache.log4j.PatternLayout
@@ -80,18 +84,18 @@ BLUEFLOODLOG
   * Setup blueflood schema in cassandra
 
 ```
-~/apache-cassandra-2.0.16/bin/cqlsh 127.0.0.1 -f ./src/cassandra/cli/load.cdl
+~/apache-cassandra-2.1.13/bin/cqlsh 127.0.0.1 -f ./src/cassandra/cli/load.cdl
 ```
 
   * Start blueflood
 ```
-/usr/bin/java -Dblueflood.config=file://$BLUEFLOOD/blueflood.conf -Dlog4j.configuration=file://$BLUEFLOOD/blueflood-log4j.properties -Xms1G -Xmx1G -classpath $BLUEFLOOD/./blueflood-all/target/blueflood-all-2.0.0-SNAPSHOT-jar-with-dependencies.jar  com.rackspacecloud.blueflood.service.BluefloodServiceStarter
+/usr/bin/java -Dblueflood.config=file://~blueflood/blueflood.conf -Dlog4j.configuration=file://~blueflood/blueflood-log4j.properties -Xms1G -Xmx1G -classpath ~blueflood/blueflood-all/target/blueflood-all-2.0.0-SNAPSHOT-jar-with-dependencies.jar  com.rackspacecloud.blueflood.service.BluefloodServiceStarter
 ```
 
 ###### MQE
-  * get go
-  * go get -u -v github.com/square/metrics/...
-  * ~/apache-cassandra-2.0.16/bin/cqlsh 127.0.0.1 -f ~/metrics/schema/schema.cql
+  * # install go
+  * go get -u -v github.com/square/metrics/... # fetches and installs dependencies too
+  * ~/apache-cassandra-2.1.13/bin/cqlsh 127.0.0.1 -f ~/metrics/schema/schema.cql
 
 ##### Demo
 

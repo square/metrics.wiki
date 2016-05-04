@@ -36,7 +36,8 @@ More detailed instructions on http://wiki.apache.org/cassandra/GettingStarted
   * `git clone https://github.com/rackerlabs/blueflood.git`
   * `cd blueflood`
   * `mvn package -P all-modules # generates "uber" JAR with all dependencies`
-  * `# Setup blueflood.conf with query/ingestion only`
+
+Next, set up `blueflood.conf` with (HTTP) query and ingestion only:
 
 ```
 cd ~/blueflood

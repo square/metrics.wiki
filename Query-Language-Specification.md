@@ -76,6 +76,12 @@ Metric names generally consist of alphanumeric "segments" separated by dots. Let
 
 If your metric names do not follow this pattern, then you can surround the metric name in backticks: ``` `metric-name.with.300.$@$unusual-%symbols` ```.
 
+### Tagged Scalar Sets
+
+A tagged scalar set holds a collection of scalars, each with an associated tagset. They're automatically convertible to a constant series list in the same way that a scalar value is convertible to a constant untagged series.
+
+There's no way to write down tagged scalars in MQEL, but they can be created through functions like `summary.*`.
+
 ### Describe All
 
 ```

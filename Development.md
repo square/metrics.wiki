@@ -34,3 +34,8 @@ Please ensure the code is correctly formatted and passes the linter.
 ```
 go fmt ./...
 ```
+
+#### Development Dependencies
+
+MQE uses `github.com/pointlander/peg` as a parser generator. Therefore, it is a dependency to develop MQE (at least to make changes to the MQE query language), but it is not needed to deploy MQE (because the generated parsing files are included in the repository).
+

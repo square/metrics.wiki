@@ -231,7 +231,7 @@ Suppose that you have a `cpu.percent` metric which lists the percentage of logic
 Then if you want to know how much of the limit is being consumed, you can perform the query
 
 ```
-select cpu.percent/ cpu.limit * 100
+select cpu.percent / cpu.limit * 100
 from -30m to now
 ```
 
@@ -451,28 +451,27 @@ This function replaces every missing value with the specified scalar.
 
 This function causes every missing value to be replaced by the most recent not-missing value before it. Keep in mind that data which is missing in the initial part of your time range will not be filled in.
 
-#### `transform.alias(series, name)`
-
-This function assigns a new (string) name to the series.
-
 ### Filters
 
 Filters reduces the number of series in the result to `n`. They also sort the series in the order desired (if you filter for the lowest, the first will be the lower result; if you filter for the highest, the first will be the highest result). If there are fewer than `n` series, they will be sorted, but all will be returned unchanged.
 
-The filter-recent functions only consider the most recent `time` interval of the time range when computing the value to sort each series. This allows you to gain additional context on the series without causing historical data to change which series are selected.
+If you specify a third argument, the filter considers only the most recent `time` interval of the time range when computing the value to sort each series. Essentially, the series will be sorted only based on their values within that interval. This allows you to gain additional context on the series without causing historical data to change which series are selected. Note that the interval can't meaningfully be larger than the selected time range.
 
-#### `filter.lowest_max(series, n)`
-#### `filter.lowest_min(series, n)`
-#### `filter.lowest_mean(series, n)`
-#### `filter.highest_max(series, n)`
-#### `filter.highest_min(series, n)`
-#### `filter.highest_mean(series, n)`
-#### `filter.recent_lowest_max(series, n, time)`
-#### `filter.recent_lowest_min(series, n, time)`
-#### `filter.recent_lowest_mean(series, n, time)`
-#### `filter.recent_highest_max(series, n, time)`
-#### `filter.recent_highest_min(series, n, time)`
-#### `filter.recent_highest_mean(series, n, time)`
+#### `filter.lowest_max(series, n [,time])`
+#### `filter.lowest_min(series, n [,time])`
+#### `filter.lowest_mean(series, n [,time])`
+#### `filter.highest_max(series, n [,time])`
+#### `filter.highest_min(series, n [,time])`
+#### `filter.highest_mean(series, n [,time])`
+
+If you want to filter above or below specified thresholds, you can use these functions:
+
+#### `filter.max_below(series, y [,time])`
+#### `filter.min_below(series, y [,time])`
+#### `filter.mean_below(series, y [,time])`
+#### `filter.max_above(series, y [,time])`
+#### `filter.min_above(series, y [,time])`
+#### `filter.mean_above(series, y [,time])`
 
 ### Others
 

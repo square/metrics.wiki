@@ -321,15 +321,41 @@ Functions that use `group by` can still be piped. For example, `aggregate.sum(cp
 
 Keep in mind that `x|f + y|g` will be parsed as `((x|f) + y)|g` which is the same as `g(f(x) + y)`, and **not** the same as `f(x) + g(y)`. The same behavior occurs with all other infix operators.
 
-TODO
-
 #### Sampling
 
-TODO
+When Blueflood performs rollups, it stores points as `average`, `max`, or `min`, which makes it easier to query rolled-up data. MQE lets you choose the "sampling method" for points using `sample by`:
+
+```
+select metric
+from -30m to now sample by 'mean'
+```
 
 #### Conditions
 
-TODO
+We can restrict selects series based on tags by specifying a `where` clause, using any of the following *predicates*:
+
+* `tag = 'value'`
+* `tag != 'value'`
+* `tag in ('a', 'b', 'c')
+* `tag match 'regex'`
+* `not P`
+* `X and Y`
+* `X or Y`
+
+For example,
+
+```
+select cpu
+where dc in ('east', 'west') and host != 'bad_host'
+from -30m to now
+```
+
+Sometimes you want to apply filters to individual metrics instead of to the whole expression. To do this, use `metric[predicate]` syntax, such as
+
+```
+select cpu[dc='west'] / aggregate.mean(cpu)
+from -30m to now
+```
 
 ## Function Reference
 

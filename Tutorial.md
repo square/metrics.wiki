@@ -2,12 +2,16 @@
 
 This tutorial presents a walkthrough of MQE and its various features. For a more detailed information, look at the language and function reference.
 
-## Describes
+# Describes
+
+## Describe All
 
 If we want to know all of the metrics that MQE knows about, we can say
 ```
 describe all
 ```
+
+and MQE will spit out all of the metrics that it knows about.
 
 Maybe we're only interested in the ones that have to do with http. We can filter them with a regular expression by adding `match`:
 
@@ -15,7 +19,9 @@ Maybe we're only interested in the ones that have to do with http. We can filter
 describe all match "http"
 ```
 
-(everywhere that double-quotes work, we can also use single-quotes. escaping uses a backslash, with `\"` meaning `"`, and `\\` meaning `"`)
+and it will only return the metrics containing a substring matching the regular expression `http`. 
+
+(Everywhere that double-quotes work in MQE, we can also use single-quotes)
 
 Suppose we want to take a look at a metric that comes up, like `http.response_times.histogram`. We can ask MQE to describe this metric in particular:
 
@@ -97,4 +103,9 @@ where datacenter = "west" and not host = "hs99"
 ```
 describe http.response_times.histogram
 where host match "hs9[0-9]*"
+```
+
+```
+describe http.response_times.histogram
+where (host match "hs9[0-9]*" or dc = "north") and not host in ("hs99", "hs100")
 ```

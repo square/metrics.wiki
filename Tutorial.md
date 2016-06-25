@@ -218,10 +218,18 @@ from -30m to now
 
 The bad host will be excluded from the aggregate.
 
-If we want to aggregate on multiple features, such as viewing each page by datacenter, we can write
+If we want to aggregate on multiple features, such as viewing each page's latency by datacenter, we can write
 
 ```
 select aggregate.mean(http.response_times.ms group by datacenter, page)
-where host != 'really_realy_slow_host'
+where host != 'really_really_slow_host'
 from -30m to now
 ```
+
+Sometimes, there's a tag that we consider unimportant, and we just want to be able to combine lines together when they only differ by it. Let's say that we aren't really interested in division by `host`. Then we can use `collapse by` to write
+
+```
+select aggregate.mean(http.response_times.ms collapse by host)
+from -30m to now
+```
+

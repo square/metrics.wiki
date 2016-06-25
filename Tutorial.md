@@ -149,4 +149,79 @@ from -30m to now
 
 In this case, we'll only get back lines whose `datacenter` tag is `north`. The available predicates are the same as in `describe`.
 
+# Resolution and `resolution`
 
+Usually, you won't have to specify the resolution of a query: MQE is good at figuring it out for you. If the time interval you're querying needs a certain resolution (because the full resolution data doesn't live along enough), then MQE can change the resolution for you.
+
+In the occasional instances where MQE can't figure it out for you, you can specify the resolution yourself.
+
+```
+select http.response_times.ms
+where datacenter = 'north'
+from -30m to now
+resolution 5m
+```
+
+The resolution will be at least as coarse as the resolution you specified. If you don't specify one, it implicitly defaults to `30s`.
+
+If MQE ever complains that data doesn't live long enough at the requested resolution, try setting the resolution to be larger than the one you currently have.
+
+# Sampling with `sample by`
+
+When Blueflood performs rollups (taking high-resolution data and sampling it into low-resolution data for long-term storage), it computes a *min*, *mean*, and *max* for each point. By default, MQE with use the `mean` value for each point.
+
+If you want to change this, use `sample by`:
+
+```
+select http.response_times.ms
+where datacenter = 'north'
+from -30m to now
+sample by 'max'
+```
+
+This is especially useful for metrics like counters (where resets will appear incorrect when sampled by `mean`).
+
+# Selects with Functions
+
+MQE provides a large library of functions that you can use to transform, aggregate, and filter your tag sets. Here's a quick walkthrough of some of them.
+
+Let's go back to our HTTP example from before:
+
+```
+select http.response_times.ms
+from -30m to now
+```
+
+MQE might give us back hundreds of time series, one for each page, and host, or any other data associated with each line. But we might just want a quick summary over time. `aggregate.mean` to the rescue!
+
+```
+select aggregate.mean(http.response_times.ms)
+from -30m to now
+```
+
+The *function* `aggregate.mean` will take all of the series returned and combine them into one series by averaging the lines together.
+
+We might want to see more information than just the overall mean. For example, how are we doing in each data center? We can answer this question using `group by`:
+
+```
+select aggregate.mean(http.response_times.ms group by datacenter)
+from -30m to now
+```
+
+Now we'll get one line back per datacenter. Note that all other tags will be dropped. We can still use filters to exclude or filter on particular tags. For example
+
+```
+select aggregate.mean(http.response_times.ms group by datacenter)
+where host != 'really_really_slow_host'
+from -30m to now
+```
+
+The bad host will be excluded from the aggregate.
+
+If we want to aggregate on multiple features, such as viewing each page by datacenter, we can write
+
+```
+select aggregate.mean(http.response_times.ms group by datacenter, page)
+where host != 'really_realy_slow_host'
+from -30m to now
+```

@@ -181,7 +181,7 @@ sample by 'max'
 
 This is especially useful for metrics like counters (where resets will appear incorrect when sampled by `mean`).
 
-# Selects with Functions
+# Selects with Aggregate Functions
 
 MQE provides a large library of functions that you can use to transform, aggregate, and filter your tag sets. Here's a quick walkthrough of some of them.
 
@@ -231,5 +231,27 @@ Sometimes, there's a tag that we consider unimportant, and we just want to be ab
 ```
 select aggregate.mean(http.response_times.ms collapse by host)
 from -30m to now
+```
+
+Besides `aggregate.mean`, there's also `aggregate.min`, `aggregate.max`, `aggregate.sum`, `aggregate.count`, and `aggregate.total`. Note that `count` will tell you how many points are present (i.e. not missing) at a point in time, while `total` will tell you how many lines there are (including ones missing points), so `total` will always be constant.
+
+# Selects with Transformation Functions
+
+Transformations can be used to make complex queries in MQE. A common example is wanting to see a rate of change.
+
+For example, suppose we have a metric called `cpu.disk_usage`. We might be interested in how it changes over time. We can query
+
+```
+select transform.derivative(cpu.disk_usage)
+from -1d to now
+```
+
+to see the numerical derivative of `cpu.disk_usage` over time. It will automatically be scaled to units of "X per second", regardless of the resolution the original query was made in (so you don't have to do anything!). For example, if `cpu.disk_usage` is measured in bytes, then the graph will be displayed in `bytes / second` (although MQE doesn't actually label any series with units).
+
+A related transformation is frequently encountered when dealing with **counters**. A counter is a metric that monotonically increases before hitting some maximum value, where it resets. If we used derivative to track these, then we'd see massive negative spikes when the resets occur. To fix this, we'll use the function `transform.rate`, which only considers positive increases to have occurred.
+
+```
+select transform.rate(total.response.count)
+from -1d to now
 ```
 

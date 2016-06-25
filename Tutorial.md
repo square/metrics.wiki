@@ -255,3 +255,92 @@ select transform.rate(total.response.count)
 from -1d to now
 ```
 
+We can also do manipulations like smoothing data with a moving average:
+
+```
+select transform.moving_average(http.response_times.ms, 1h)
+from -5d to now
+```
+
+MQE will automatically fetch extra data outside your timerange (in this case, `from -5d1h to now`) in order to ensure that the entire moving average is consistent.
+
+# Selects with Joins (`+`, `-`, `*`, `/`)
+
+Sometimes, you have two different series that you want to combine together. For example, you might want to divide the `total.response.time` metric by the `total.response.count` metric to get a "time-per-response" metric. MQE makes this really easy:
+
+```
+select total.response.time / total.response.count
+from -1d to now
+```
+
+Behind the scenes, MQE perform a tag-based join on the metrics. Every line from `total.response.time` will be paired up with every line from `total.response.count`. Then, pairs of lines whose tags don't match will be discarded. The rest are combined together using the operation `/` point-wise.
+
+Because of this, a line in one series may appear several times (or not at all!) in the result of the join. This can be useful, however. Consider this complex query:
+
+```
+select aggregate.mean(http.response_times.ms group by host) / aggregate.mean(http.response_times.ms group)
+from -1d to now
+```
+
+We'll be able to see how each host's response times compare to the overall average at every point in time.
+
+# Select with Filters
+
+Sometimes, you'll have lots of lines in your graph, when you really only care about a few outliers. You can use `filter` functions to reduce the number of lines that MQE returns. For example,
+
+```
+select filter.highest_mean(10, http.response_times.ms)
+from -1d to now
+```
+
+will look at all `http.response_times.ms` lines and sort them by their average value over the past day, then only give you the top 10 highest.
+
+You can also filter by `min` or `max`, and take the `lowest` as well.
+
+Sometimes, after performing one query, you'll want to get a little more context on the series that you've fetched, so you increase the interval that you're querying MQE with. But this can change the series that show up, because their mins, maxes, and means will change as older data is introduced!
+
+To fix this, the `filter` functions take an optional third parameter which specifies how much of the interval to use for the fetch. For example, if I wanted to expand the above query to see these series over the past week, I can write
+
+```
+select filter.highest_mean(10, http.response_times.ms, 1d)
+from -1w to now
+```
+
+# Syntax Sugar
+
+MQE offers some syntax sugar to make it easier to deal with large queries. First, the `select` keyword is optional. So you can write
+
+```
+aggregate.mean(http.response_times.ms group by datacenter)
+from -1d to now
+```
+
+and MQE will know you want to perform a query.
+
+In addition, MQE has a *pipe syntax* for functions. Instead of writing `f(x, y)`, you can always write `x | f(y)`. For example,
+
+```
+http.response_times.ms
+| aggregate.mean(group by datacenter)
+from -1d to now
+```
+
+This becomes especially useful when you've got lots of operations in a row:
+
+```
+http.responses.count
+| transform.rate
+| aggregate.sum(group by datacenter)
+from -1d to now
+```
+
+# Select with Other Functions
+
+MQE provides a lot of functions, and you can combine them in a lot of ways. Here are a few that might be useful:
+
+Week-over-week comparison:
+
+```
+http.response_times.ms / transform.timeshift(http.response_times.ms, -1w)
+from -1w to now
+```

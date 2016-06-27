@@ -70,3 +70,30 @@ func init() {
 ```
 
 Note that this function would be called like `timestamp()` in an MQE query; the `api.Timerange` is obtained from the MQE context, not as a formal parameter.
+
+Sometimes we want to be able to modify the context that is to be used in evaluation. Let's create a helper function analogous to `transform.timeshift` which shifts the timerange of the query to precisely one interval before the current query.
+
+```
+package example
+
+import "github.com/square/metrics/api"
+import "github.com/square/metrics/function"
+
+var Previous function.MetricFunction = function.MakeFunction(
+    "previous",
+    func(expression function.Expression, context function.EvaluationContext) (function.Value, error) {
+        timerange := context.Timerange()                       // Get the timerange
+        newTimerange := timerange.Shift(-timerange.Duration()) // Shift the timerange by its duration
+        newContext := context.WithTimerange(newTimerange)      // Create a new context
+        return expression.Evaluate(newContext)                 // Run the expression
+    },
+)
+
+func init() {
+    registry.MustRegister(Previous)
+}
+```
+
+Notice that we asked for a `function.Expression`. This argument won't be evaluated for us- if we don't evaluate it, it won't be evaluated at all! This also means that we lose the benefit of automatically parallelized arguments.
+
+We asked for a copy of the `EvaluationContext`, and then we created a new one using `WithTimerange` to call `Evaluate` with. The result was a `function.Value`, which can be any of a string, scalar, series list, duration, or tagged scalar. You can even implement your own, although MQE's support for custom value types won't be quite as good.

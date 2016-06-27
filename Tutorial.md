@@ -463,3 +463,29 @@ Drop will remove the tag from the given series. If it's not present, nothing wil
 * `tag.copy(series, target, source)`
 
 Copy will copy the value of one tag to another. If the source is not present, the target will be deleted. You can use it to make different metrics more compatible, such as `cpu.user.percentage + tag.copy(box.cpu.percentage, "host", "box")`.
+
+## Forecasts
+
+Simple forecasting functions are available for analyzing your data.
+
+* `forecast.drop(series, duration)`
+
+Drop is helper functions you can use when building or evaluating forecasts. It erases all points in the most recent specified `duration`. 
+
+* `forecast.linear(series [, extra_training_duration])
+
+Linear will replace each series with its least-squares linear regression. You can specify the `extra_training_duration` to ask it to request more points from earlier in its history.
+
+* `forecast.rolling_seasonal(series, period, learning_rate [, extra_training_duration])`
+
+If your data is approximately seasonal (i.e. cyclic) you can build an estimate for it with `rolling_seasonal`.
+
+Each point in time is estimated using an exponential moving average of the corresponding point in the previous period. The learning rate lies between 0 and 1 and expresses how much weight to place on the current period when updating the rolling model.
+
+You can specify that it should query additional data to build the model by adding the extra duration parameter.
+
+* `forecast.rolling_multiplicative_holt_winters(series, period, level_learning_rate, trend_learning_rate, seasonal_learning_rate [, extra_training_duration])`
+
+The multiplicative Holt-Winters model applies to data that is (approximately) of the form `(a + b*t)*s(t)` where `s` is a seasonal (cyclical) function of known `period`. Each of the parameters can be given its own learning rate (between 0 and 1) which specify the weight of each period over the previous in determining each of the values.
+
+Additionally, you may optionally specify an extra parameter to fetch additional data in order to train the model better.

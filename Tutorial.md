@@ -345,19 +345,6 @@ Sometimes, a complex subexpression can be given a name to make it easier to unde
 from -1d to now
 ```
 
-# Function Reference
+# [Function Reference](https://github.com/square/metrics/wiki/Function-Reference)
 
 See the [function reference](https://github.com/square/metrics/wiki/Function-Reference) for more details on the functions built in to MQE.
-
-# Examples
-
-MQE provides a lot of functions, and you can combine them in a lot of ways. Here are a few that might be useful:
-
-Week-over-week comparison:
-
-```
-http.response_times.ms / transform.timeshift(http.response_times.ms, -1w)
-from -1w to now
-```
-
-See the function reference for full 

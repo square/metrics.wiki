@@ -492,7 +492,7 @@ The multiplicative Holt-Winters model applies to data that is (approximately) of
 
 Additionally, you may optionally specify an extra parameter to fetch additional data in order to train the model better.
 
-## Summary
+## Summarize
 
 Summary functions take series and turn them into individual scalars. For example, you might be interested in the average of a series over the query period, or its minimum or maximum.
 
@@ -500,22 +500,30 @@ Summary functions replace *each* line with its summary *scalar*. The resulting s
 
 Tagged scalars can be used wherever a series is expected, and will expand into constants for their series. This is most useful when performing joins (`+`, `-`, `*`, `/`).
 
-### `summary.mean(series)`
+However, note that (at this time) joins on two tagged scalars will return a time series, and not a set of tagged scalars.
+
+### `summarize.mean(series [, recent_interval])`
 
 The mean of the series over the queried interval is returned. Missing points are ignored. If all points are missing, the result will be a `NaN` scalar value.
 
-### `summary.min(series)`
+If provided, only the most `recent_interval` of points will be considered.
+
+### `summarize.min(series [, recent_interval])`
 
 The minimum of the series over the queried interval is returned. Missing points are ignored. If all points are missing, the result will be a `NaN` scalar value.
 
-### `summary.max(series)`
+If provided, only the most `recent_interval` of points will be considered.
+
+### `summarize.max(series [, recent_interval])`
 
 The maximum of the series over the queried interval is returned. Missing points are ignored. If all points are missing, the result will be a `NaN` scalar value.
 
-### `summary.current(series)`
+If provided, only the most `recent_interval` of points will be considered.
+
+### `summarize.current(series)`
 
 The current (last or most-recent) point is returned. If it's missing, the result scalar will be `NaN`.
 
-### `summary.last_not_nan(series)`
+### `summarize.last_not_nan(series)`
 
 The current (last or most-recent) non-missing point is returned. If all points are missing, the result scalar will be `NaN`.

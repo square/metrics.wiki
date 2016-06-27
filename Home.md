@@ -1,3 +1,5 @@
+# [See the Tutorial for an Overview of MQE](https://github.com/square/metrics/wiki/Tutorial)
+
 ### Introduction
 
 Metrics Query Engine(MQE) provides SQL-like interface to time series data with powerful functions.

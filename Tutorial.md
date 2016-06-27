@@ -520,10 +520,22 @@ The maximum of the series over the queried interval is returned. Missing points 
 
 If provided, only the most `recent_interval` of points will be considered.
 
+### `summarize.integral(series)`
+
+The integral of the series over the queried interval is returned. Missing points are treated as 0. The units of the input are interpreted as `X/s` and the result is in units of `X`. Resolution-based scaling occurs automatically.
+
 ### `summarize.current(series)`
 
 The current (last or most-recent) point is returned. If it's missing, the result scalar will be `NaN`.
 
+### `summarize.oldest(series)`
+
+The oldest (first or least-recent) point is returned. If it's missing, the result scalar will be `NaN`.
+
 ### `summarize.last_not_nan(series)`
 
 The current (last or most-recent) non-missing point is returned. If all points are missing, the result scalar will be `NaN`.
+
+### `summarize.first_not_nan(series)`
+
+The oldest (first or least-recent) non-missing point is returned. If all points are missing, the result scalar will be `NaN`.

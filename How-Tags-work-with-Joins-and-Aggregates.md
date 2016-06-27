@@ -1,4 +1,4 @@
-## Operators
+## Joins
 
 MQE supports 4 binary infix numerical operators:
 
@@ -9,7 +9,7 @@ MQE supports 4 binary infix numerical operators:
 
 Both sides of the operator are first evaluated to lists of timeseries.
 An inner join is performed between the two lists;
-every timeseries on the left is paired with every timeseries on the right, discarding those pairs which have conflicting tagsets.
+*every* timeseries on the left is paired with *every* timeseries on the right, discarding those pairs which have conflicting tagsets.
 
 Two tagsets are "conflicting" if they both possess some tag key, but disagree on its value.
 

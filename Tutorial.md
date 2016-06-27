@@ -1,6 +1,6 @@
 # Tutorial
 
-This tutorial presents a walkthrough of MQE and its various features. For a more detailed information, look at the language and function reference.
+This tutorial presents a walkthrough of MQE's syntax and features. 
 
 # Describes
 

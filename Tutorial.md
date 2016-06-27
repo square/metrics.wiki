@@ -474,7 +474,7 @@ Simple forecasting functions are available for analyzing your data.
 
 Drop is helper functions you can use when building or evaluating forecasts. It erases all points in the most recent specified `duration`. 
 
-### `forecast.linear(series [, extra_training_duration])
+### `forecast.linear(series [, extra_training_duration])`
 
 Linear will replace each series with its least-squares linear regression. You can specify the `extra_training_duration` to ask it to request more points from earlier in its history.
 
@@ -491,3 +491,31 @@ You can specify that it should query additional data to build the model by addin
 The multiplicative Holt-Winters model applies to data that is (approximately) of the form `(a + b*t)*s(t)` where `s` is a seasonal (cyclical) function of known `period`. Each of the parameters can be given its own learning rate (between 0 and 1) which specify the weight of each period over the previous in determining each of the values.
 
 Additionally, you may optionally specify an extra parameter to fetch additional data in order to train the model better.
+
+## Summary
+
+Summary functions take series and turn them into individual scalars. For example, you might be interested in the average of a series over the query period, or its minimum or maximum.
+
+Summary functions replace *each* line with its summary *scalar*. The resulting scalars are *tagged* using the same tag sets as the original lines.
+
+Tagged scalars can be used wherever a series is expected, and will expand into constants for their series. This is most useful when performing joins (`+`, `-`, `*`, `/`).
+
+### `summary.mean(series)`
+
+The mean of the series over the queried interval is returned. Missing points are ignored. If all points are missing, the result will be a `NaN` scalar value.
+
+### `summary.min(series)`
+
+The minimum of the series over the queried interval is returned. Missing points are ignored. If all points are missing, the result will be a `NaN` scalar value.
+
+### `summary.max(series)`
+
+The maximum of the series over the queried interval is returned. Missing points are ignored. If all points are missing, the result will be a `NaN` scalar value.
+
+### `summary.current(series)`
+
+The current (last or most-recent) point is returned. If it's missing, the result scalar will be `NaN`.
+
+### `summary.last_not_nan(series)`
+
+The current (last or most-recent) non-missing point is returned. If all points are missing, the result scalar will be `NaN`.

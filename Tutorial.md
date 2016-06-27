@@ -462,4 +462,4 @@ Drop will remove the tag from the given series. If it's not present, nothing wil
 
 * `tag.copy(series, target, source)`
 
-Copy will copy the value of one tag to another. If the source is not present, the target will be deleted. You can use it to make different metrics more compatible, such as `cpu.percentage | tag.copy("app", "service")`.
+Copy will copy the value of one tag to another. If the source is not present, the target will be deleted. You can use it to make different metrics more compatible, such as `cpu.user.percentage + tag.copy(box.cpu.percentage, "host", "box")`.

@@ -199,7 +199,7 @@ select aggregate.mean(http.response_times.ms)
 from -30m to now
 ```
 
-The *function* `aggregate.mean` will take all of the series returned and [combine them into one series by averaging the lines together](https://github.com/square/metrics/wiki/How-Tags-work-with-Joins-and-Aggregates#joins).
+The *function* `aggregate.mean` will take all of the series returned and [combine them into one series by averaging the lines together](https://github.com/square/metrics/wiki/How-Tags-work-with-Joins-and-Aggregates#aggregation-functions).
 
 We might want to see more information than just the overall mean. For example, how are we doing in each data center? We can answer this question using `group by`:
 

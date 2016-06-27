@@ -199,7 +199,7 @@ select aggregate.mean(http.response_times.ms)
 from -30m to now
 ```
 
-The *function* `aggregate.mean` will take all of the series returned and combine them into one series by averaging the lines together.
+The *function* `aggregate.mean` will take all of the series returned and [combine them into one series by averaging the lines together](https://github.com/square/metrics/wiki/How-Tags-work-with-Joins-and-Aggregates#joins).
 
 We might want to see more information than just the overall mean. For example, how are we doing in each data center? We can answer this question using `group by`:
 
@@ -273,7 +273,7 @@ select total.response.time / total.response.count
 from -1d to now
 ```
 
-Behind the scenes, MQE perform a tag-based join on the metrics. Every line from `total.response.time` will be paired up with every line from `total.response.count`. Then, pairs of lines whose tags don't match will be discarded. The rest are combined together using the operation `/` point-wise.
+Behind the scenes, [MQE perform a tag-based join on the metrics](https://github.com/square/metrics/wiki/How-Tags-work-with-Joins-and-Aggregates#joins). Every line from `total.response.time` will be paired up with every line from `total.response.count`. Then, pairs of lines whose tags don't match will be discarded. The rest are combined together using the operation `/` point-wise.
 
 Because of this, a line in one series may appear several times (or not at all!) in the result of the join. This can be useful, however. Consider this complex query:
 

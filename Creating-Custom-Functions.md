@@ -104,4 +104,43 @@ func init() {
 
 Notice that we asked for a `function.Expression`. This argument won't be evaluated for us- if we don't evaluate it, it won't be evaluated at all! This also means that we lose the benefit of automatically parallelized arguments.
 
-We asked for a copy of the `EvaluationContext`, and then we created a new one using `WithTimerange` to call `Evaluate` with. The result was a `function.Value`, which can be any of a string, scalar, series list, duration, or tagged scalar. You can even implement your own, although MQE's support for custom value types won't be quite as good.
+We asked for a copy of the `EvaluationContext`, and then we created a new one using `WithTimerange` to call `Evaluate` with. The result was a `function.Value`, which can be any of a string, scalar, series list, duration, or tagged scalar. You can even implement your own, although they must adhere to MQE's `function.Value` interface.
+
+### `negate` - operating on time series data
+
+Metric functions will often deal with time series data. Let's see how we can make a `negate` function that multiplies every value by -1.
+
+```
+package example
+
+import "github.com/square/metrics/api"
+import "github.com/square/metrics/function"
+
+var Negate function.MetricFunction = function.MakeFunction(
+    "negate",
+    func(list api.SeriesList) api.SeriesList {
+        result := api.SeriesList{
+            Series: make([]api.Timeseries, len(list.Series))
+        }
+        for i, line := range list.Series {
+            result.Series[i] = api.Timeseries{
+                Values: make([]float64, len(line.Values)),
+                TagSet: line.TagSet,
+            }
+            for j := range line.Values {
+                result.Series[i].Values[j] = -line[j]
+            }
+        }
+        return result
+    },
+)
+
+func init() {
+    registry.MustRegister(Negate)
+}
+```
+
+It's important that you make sure that the resulting lines each have a `TagSet` with appropriate tags. You should avoid modifying existing tag sets, and instead opt to create new ones, as changes may unintentionally affect time series that you didn't mean to modify.
+
+
+

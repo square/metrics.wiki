@@ -1,4 +1,4 @@
-This reference explains all of the built-in functions for MQE.
+This reference explains all of the built-in functions for MQE. You can also easily [create your own!](https://github.com/square/metrics/wiki/Creating-Custom-Functions)
 
 ## Aggregates
 

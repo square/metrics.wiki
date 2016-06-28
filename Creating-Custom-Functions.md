@@ -1,4 +1,4 @@
-Here's a tutorial on creating custom functions with MQE.
+MQE provides [a lot of built-in functions](https://github.com/square/metrics/wiki/Function-Reference). If MQE doesn't have what you need, you can easily register your own functions for MQE to use while it's running. This tutorial provides a basic walkthrough on creating your own custom functions to plug in to MQE.
 
 To start, let's just make a simple `identity` function that takes in one argument, and returns it without doing anything.
 

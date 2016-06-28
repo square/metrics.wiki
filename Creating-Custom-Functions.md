@@ -1,5 +1,7 @@
 MQE provides [a lot of built-in functions](https://github.com/square/metrics/wiki/Function-Reference). If MQE doesn't have what you need, you can easily register your own functions for MQE to use while it's running. This tutorial provides a basic walkthrough on creating your own custom functions to plug in to MQE.
 
+### `identity` - the simplest example function
+
 To start, let's just make a simple `identity` function that takes in one argument, and returns it without doing anything.
 
 ```
@@ -21,6 +23,8 @@ func init() {
 ```
 
 That was easy! `function.MakeFunction` creates a `function.MetricFunction` for us by reflecting on the provided `func` argument. `registry.MustRegister` adds the function to the default global registry, and panics if there's a problem adding it (for example, if `identity` were already defined). MQE takes care of evaluating the argument and passing it in for us.
+
+### `divide` - asking for multiple arguments
 
 Let's try writing a `divide` function that takes in two scalars as arguments and divides them:
 
@@ -47,6 +51,8 @@ func init() {
 
 As you can see, we can return evaluation errors as well. If the returned error isn't `nil`, MQE will stop evaluation and report it. Also, even though we didn't say anything, both of our arguments will be evaluated in parallel! This is especially useful for functions that have multiple arguments performing metric fetches.
 
+### `timerange` - using the query's timerange
+
 Sometimes, we need a little bit of extra information to evaluate a function. For example, `transform.derivative` needs to know the resolution of the query in order to be able to scale the result appropriately.
 
 If we ask for a `Timerange` we'll get what we want. Let's make a simple function that returns the query time as a string. We can use it to set a tag in the result.
@@ -70,6 +76,8 @@ func init() {
 ```
 
 Note that this function would be called like `timestamp()` in an MQE query; the `api.Timerange` is obtained from the MQE context, not as a formal parameter.
+
+### `previous` - adjusting the evaluation context
 
 Sometimes we want to be able to modify the context that is to be used in evaluation. Let's create a helper function analogous to `transform.timeshift` which shifts the timerange of the query to precisely one interval before the current query.
 

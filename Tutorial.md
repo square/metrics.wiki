@@ -345,6 +345,7 @@ Sometimes, a complex subexpression can be given a name to make it easier to unde
 from -1d to now
 ```
 
-# [Function Reference](https://github.com/square/metrics/wiki/Function-Reference)
+# More Links
 
-See the [function reference](https://github.com/square/metrics/wiki/Function-Reference) for more details on the functions built in to MQE.
+* [Function Reference](https://github.com/square/metrics/wiki/Function-Reference)
+* [Custom Function Tutorial](https://github.com/square/metrics/wiki/Function-Reference)

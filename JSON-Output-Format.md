@@ -34,7 +34,7 @@ MQE queries produce JSON output, available at `/query` by default. The exact for
     {
       "query": "cpu.percentage[app = 'mqe'] {CPU}",
       "name": "CPU",
-      "type": "series", // single-scalar values 
+      "type": "series",
       "series": [
         {"tagset": {"app": "mqe", "dc": "east"}, "values": [20, 21, 22, 19, 18]},
         {"tagset": {"app": "mqe", "dc": "west"}, "values": [19, 19, 18, 19, null]},
@@ -57,3 +57,5 @@ MQE queries produce JSON output, available at `/query` by default. The exact for
 ```
 
 TODO: `profile_data` specification and elaboration
+
+TODO: scalar values

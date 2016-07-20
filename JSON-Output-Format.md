@@ -1,5 +1,7 @@
 MQE queries produce JSON output, available at `/query` by default. The exact format will depend on the query specified in the `query` parameter, but can be checked.
 
+## Describe All
+
 ```
 {
   "success": true,
@@ -11,6 +13,22 @@ MQE queries produce JSON output, available at `/query` by default. The exact for
   }
 }
 ```
+
+## Describe Metrics
+
+```
+{
+  "success": true,
+  "name": "describe metrics",
+  "body": ["cpu.percent", "cpu.usage", "http.latency", "rpc.latency"], // sorted with natural sort
+  "metadata": {
+    "count": count, // number of metrics in list
+    "profile": profile_data
+  }
+}
+```
+
+## Describe
 
 ```
 {
@@ -25,6 +43,8 @@ MQE queries produce JSON output, available at `/query` by default. The exact for
   }
 }
 ```
+
+## Select
 
 ```
 {
@@ -55,6 +75,23 @@ MQE queries produce JSON output, available at `/query` by default. The exact for
   }
 }
 ```
+
+## Error
+
+```
+{
+  "success": false,
+  "message": "No such metric with name `fodfod`"
+}
+```
+
+```
+{
+  "success": false,
+  "message": "performing fetch of 3433 additional series brings the total to 6866, which exceeds the specified limit 5000"
+}
+```
+
 
 TODO: `profile_data` specification and elaboration
 

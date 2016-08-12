@@ -49,13 +49,15 @@ func init() {
 }
 ```
 
-As you can see, we can return evaluation errors as well. If the returned error isn't `nil`, MQE will stop evaluation and report it. Also, even though we didn't say anything, both of our arguments will be evaluated in parallel! This is especially useful for functions that have multiple arguments performing metric fetches.
+As you can see, we can return evaluation errors as well. If the returned error isn't `nil`, MQE will stop evaluation and report it.
+
+When you build a `MetricFunction` with `MakeFunction`, MQE will automatically evaluate its arguments in parallel.
 
 ### `timerange` - using the query's timerange
 
 Sometimes, we need a little bit of extra information to evaluate a function. For example, `transform.derivative` needs to know the resolution of the query in order to be able to scale the result appropriately.
 
-If we ask for a `Timerange` we'll get what we want. Let's make a simple function that returns the query time as a string. We can use it to set a tag in the result.
+If we ask for a `Timerange` we'll get the timerange used for the expression. Let's make a simple function that returns the query time as a string. We can use it to set a tag in the result.
 
 ```
 package example
@@ -79,7 +81,7 @@ Note that this function would be called like `timestamp()` in an MQE query; the 
 
 ### `previous` - adjusting the evaluation context
 
-Sometimes we want to be able to modify the context that is to be used in evaluation. Let's create a helper function analogous to `transform.timeshift` which shifts the timerange of the query to precisely one interval before the current query.
+Sometimes we want to be able to modify the context that is to be used in evaluation. Let's create a helper function analogous to `transform.timeshift` which shifts the timerange of the query to precisely one interval before the current query. (So, for example, `select previous(foo) from -20m to now` will be the same as `select foo from -40m to -20m`).
 
 ```
 package example
@@ -102,13 +104,15 @@ func init() {
 }
 ```
 
-Notice that we asked for a `function.Expression`. This argument won't be evaluated for us- if we don't evaluate it, it won't be evaluated at all! This also means that we lose the benefit of automatically parallelized arguments.
+If we don't want MQE to evaluate an argument for us (for example, in this case, we need to change the `context` that it evaluates in *before* it's evaluated) then we ask for a `function.Expression`. The argument will be passed to us in an unevaluated state. If we don't evaluate it, it won't be evaluated at all! This also means that we lose the benefit of automatically parallelized arguments.
 
-We asked for a copy of the `EvaluationContext`, and then we created a new one using `WithTimerange` to call `Evaluate` with. The result was a `function.Value`, which can be any of a string, scalar, series list, duration, or tagged scalar. You can even implement your own, although they must adhere to MQE's `function.Value` interface.
+In addition, we asked for a copy of the `EvaluationContext`. Once we have the adjusted timerange, we write `context.WithTimerange(newTimerange)` to obtain a copy of the context where its timerange has been replaced by the one specified.
+
+Lastly, we call `Evaluate` with the new context. The result is a `function.Value`, which can be any of a *string*, *scalar*, *series list*, *duration*, or *tagged scalar*. `Value`s are the type that MQE uses to represent the result of an `Expression`.
 
 ### `negate` - operating on time series data
 
-Metric functions will often deal with time series data. Let's see how we can make a `negate` function that multiplies every value by -1.
+When you're using MQE, most of your functions will probably operate on time-series data. Let's see how we can make a `negate` function that multiplies every value by -1.
 
 ```
 package example
@@ -140,7 +144,5 @@ func init() {
 }
 ```
 
-It's important that you make sure that the resulting lines each have a `TagSet` with appropriate tags. You should avoid modifying existing tag sets, and instead opt to create new ones, as changes may unintentionally affect time series that you didn't mean to modify.
-
-
+Every time series has an associated `api.TagSet`. Note that it's a type definition of `map[string]string`; but you should treat them as *immutable* once you've created them. In particular, modifying tagsets obtained from your functions arguments can have very unexpected results, as they may be shared between different values in your computation.
 

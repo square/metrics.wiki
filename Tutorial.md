@@ -348,4 +348,4 @@ from -1d to now
 # More Links
 
 * [Function Reference](https://github.com/square/metrics/wiki/Function-Reference)
-* [Custom Function Tutorial](https://github.com/square/metrics/wiki/Function-Reference)
+* [Custom Function Tutorial](https://github.com/square/metrics/wiki/Creating-Custom-Functions)

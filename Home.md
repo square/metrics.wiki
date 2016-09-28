@@ -118,7 +118,7 @@ go build ./demo/emit/...
    * Start UI
 ```
 cd $GOPATH/src/github.com/square/metrics
-go run ./main/web/web.go  -config-file ./demo/example-config.yaml
+go run ./main/ui/ui.go  -config-file ./demo/example-config.yaml
 ```
 
 Then head to `http://localhost:9007` (specified in `example-config.yaml`) and you'll get the MQE UI.
